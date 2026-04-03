@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>社内ポータル</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --bg2: #ffffff;
+    --bg3: #f0f1f5;
+    --border: #e0e3ec;
+    --accent: #2f6ff0;
+    --accent2: #6c3fe0;
+    --accent3: #e87a2f;
+    --green: #1aab6d;
+    --red: #e03e3e;
+    --yellow: #d4a017;
+    --text: #1a1d2e;
+    --text2: #5a6177;
+    --text3: #9aa0b8;
+    --card: #ffffff;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 30% 40%, #dce8ff 0%, var(--bg) 60%);
+  }
+  .loginBox {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 380px;
+    box-shadow: var(--shadow), 0 0 80px rgba(79,142,247,0.08);
+  }
+  .loginLogo { font-family: 'DM Sans', sans-serif; font-size: 22px; font-weight: 600; color: var(--accent); margin-bottom: 6px; letter-spacing: -0.5px; }
+  .loginSub { color: var(--text2); font-size: 13px; margin-bottom: 32px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 10px 14px; font-size: 14px; font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .btnPrimary {
+    width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: opacity 0.2s, transform 0.1s;
+  }
+  .btnPrimary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .loginNote { font-size: 12px; color: var(--text3); margin-top: 16px; text-align: center; line-height: 1.6; }
+
+  /* ===== LAYOUT ===== */
+  #app { display: none; flex-direction: row; min-height: 100vh; }
+  
+  /* Sidebar */
+  .sidebar {
+    width: 220px; background: var(--bg2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+    z-index: 100;
+  }
+  .sidebarLogo {
+    padding: 24px 20px 20px; font-family: 'DM Sans', sans-serif;
+    font-size: 18px; font-weight: 600; color: var(--accent);
+    border-bottom: 1px solid var(--border); letter-spacing: -0.3px;
+  }
+  .sidebarLogo span { font-size: 11px; display: block; color: var(--text3); font-weight: 400; margin-top: 2px; }
+  .navSection { padding: 16px 12px 4px; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .navItem {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+    color: var(--text2); font-size: 13.5px; cursor: pointer; border-radius: 8px;
+    margin: 2px 8px; transition: all 0.15s; user-select: none;
+  }
+  .navItem:hover { background: var(--bg3); color: var(--text); }
+  .navItem.active { background: rgba(79,142,247,0.12); color: var(--accent); font-weight: 500; }
+  .navItem .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebarFooter {
+    margin-top: auto; padding: 16px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text3);
+  }
+  .userBadge { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .userName { font-size: 13px; color: var(--text); font-weight: 500; }
+  .userRole { font-size: 11px; color: var(--text3); }
+  .logoutBtn { margin-top: 10px; background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.15s; width: 100%; }
+  .logoutBtn:hover { border-color: var(--red); color: var(--red); }
+  
+  /* Main */
+  .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+  .topbar {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .pageTitle { font-size: 18px; font-weight: 600; font-family: 'DM Sans', sans-serif; }
+  .topbarRight { display: flex; align-items: center; gap: 12px; }
+  .dateBadge { font-size: 12px; color: var(--text2); }
+  .content { padding: 28px; flex: 1; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; margin-bottom: 20px;
+  }
+  .cardHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .cardTitle { font-size: 15px; font-weight: 600; }
+  .cardSubtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* Stat cards */
+  .statCard {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .statLabel { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+  .statValue { font-size: 32px; font-weight: 700; font-family: 'DM Sans', sans-serif; color: var(--text); }
+  .statNote { font-size: 12px; color: var(--text3); }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-green { background: rgba(62,207,142,0.15); color: var(--green); }
+  .badge-red { background: rgba(247,111,111,0.15); color: var(--red); }
+  .badge-yellow { background: rgba(247,212,79,0.15); color: var(--yellow); }
+  .badge-purple { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .badge-orange { background: rgba(247,147,79,0.15); color: var(--accent3); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { text-align: left; padding: 8px 12px; font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+  td { padding: 12px 12px; border-bottom: 1px solid rgba(42,49,71,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(30,37,53,0.5); }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { background: rgba(247,111,111,0.15); color: var(--red); border: 1px solid rgba(247,111,111,0.3); }
+  .btn-danger:hover { background: rgba(247,111,111,0.25); }
+  .btn-success { background: rgba(62,207,142,0.15); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+  .btn-success:hover { background: rgba(62,207,142,0.25); }
+
+  /* Modal */
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 200; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+  .modalTitle { font-size: 17px; font-weight: 700; margin-bottom: 24px; font-family: 'DM Sans', sans-serif; }
+  .modalActions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* Calendar */
+  .calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calHeader { text-align: center; font-size: 11px; color: var(--text3); padding: 6px 0; font-weight: 600; }
+  .calDay {
+    aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 6px 4px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+    font-size: 13px; min-height: 52px;
+  }
+  .calDay:hover { background: var(--bg3); }
+  .calDay.today { background: rgba(79,142,247,0.12); font-weight: 700; color: var(--accent); }
+  .calDay.empty { cursor: default; }
+  .calDay.empty:hover { background: none; }
+  .calDot { width: 5px; height: 5px; border-radius: 50%; margin-top: 3px; }
+  .calNavBtn { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 16px; transition: all 0.15s; }
+  .calNavBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Shift grid */
+  .shiftTable { overflow-x: auto; }
+  .shiftGrid { min-width: 600px; }
+  .shiftGrid th, .shiftGrid td { text-align: center; min-width: 60px; }
+  .shiftCell {
+    width: 54px; height: 36px; border-radius: 6px; border: none; font-size: 12px;
+    font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: inherit;
+  }
+  .shiftCell.on { background: rgba(62,207,142,0.2); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+  .shiftCell.off { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+  .shiftCell.holiday { background: rgba(247,111,111,0.1); color: var(--red); border: 1px solid rgba(247,111,111,0.2); }
+
+  /* Progress bar */
+  .progress { background: var(--bg3); border-radius: 99px; height: 6px; margin-top: 6px; overflow: hidden; }
+  .progressBar { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.3s; }
+
+  /* Tag */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; background: var(--bg3); color: var(--text2); border: 1px solid var(--border); margin-right: 4px; }
+
+  /* Notice */
+  .noticeItem { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(42,49,71,0.5); }
+  .noticeItem:last-child { border-bottom: none; }
+  .noticeIcon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .noticeContent .title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .noticeContent .meta { font-size: 12px; color: var(--text3); }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 20px; border-radius: 10px; font-size: 14px;
+    box-shadow: var(--shadow); z-index: 999; opacity: 0; transform: translateY(10px);
+    transition: all 0.3s; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--bg3); border-radius: 10px; padding: 4px; }
+  .tab { padding: 8px 16px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--text2); font-weight: 500; transition: all 0.15s; border: none; background: none; font-family: inherit; }
+  .tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .roleTag { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .roleTag.admin { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .roleTag.staff { background: rgba(79,142,247,0.1); color: var(--accent); }
+
+  .emptyState { text-align: center; padding: 48px; color: var(--text3); }
+  .emptyState .icon { font-size: 40px; margin-bottom: 12px; }
+  .emptyState p { font-size: 14px; }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 768px) {
+    /* サイドバーを下部ナビに変更 */
+    .sidebar {
+      width: 100%; height: 60px; top: auto; bottom: 0; left: 0;
+      flex-direction: row; align-items: center; justify-content: space-around;
+      border-right: none; border-top: 1px solid var(--border);
+      padding: 0; z-index: 200;
+    }
+    .sidebarLogo, .navSection, .sidebarFooter { display: none; }
+    .navItem {
+      flex-direction: column; gap: 2px; padding: 6px 4px;
+      margin: 0; border-radius: 6px; font-size: 10px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .navItem .icon { font-size: 20px; width: auto; }
+    .navItem span:not(.icon) { font-size: 10px; }
+    #adminNav { display: contents !important; }
+    #adminNav .navSection { display: none; }
+
+    .main { margin-left: 0; margin-bottom: 60px; }
+    .topbar { padding: 12px 16px; }
+    .pageTitle { font-size: 16px; }
+    .content { padding: 14px; }
+
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+
+    /* カード */
+    .card { padding: 16px; }
+    .cardTitle { font-size: 14px; }
+
+    /* テーブルをスクロール可能に */
+    table { font-size: 12px; }
+    .card > table, .card > div > table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* ログイン */
+    .loginBox { width: 92vw; padding: 32px 22px; }
+
+    /* フォームグリッド */
+    .expForm > div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+
+    /* タブ */
+    .tabs { overflow-x: auto; flex-wrap: nowrap; }
+    .tab { white-space: nowrap; font-size: 12px; padding: 7px 12px; }
+
+    /* stat cards */
+    .statCard .statValue { font-size: 24px; }
+
+    /* シフト */
+    .shiftTable { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* モーダル */
+    .modal { padding: 22px 16px; width: 96vw; }
+
+    /* バナー類 */
+    div[style*="grid-template-columns: 1fr 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  }
+
+  @media (max-width: 400px) {
+    .navItem span:not(.icon) { display: none; }
+    .navItem { min-width: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen">
+  <div class="loginBox">
+    <div class="loginLogo">🏢 社内ポータル</div>
+    <div class="loginSub">IntraNet v1.0 — ログインしてください</div>
+    <div class="field">
+      <label>ユーザーID</label>
+      <input type="text" id="loginId" placeholder="例: admin / staff01" value="admin">
+    </div>
+    <div class="field">
+      <label>パスワード</label>
+      <input type="password" id="loginPw" placeholder="パスワードを入力" value="1234" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btnPrimary" onclick="doLogin()">ログイン</button>
+    <p class="loginNote">
+      デモ用アカウント：<br>
+      管理者: <b>admin</b> / <b>1234</b><br>
+      スタッフ: <b>staff01</b>〜<b>staff05</b> / <b>1234</b>
+    </p>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebarLogo">🏢 社内ポータル<span id="sideRoleLabel"></span></div>
+    <div class="navSection">メイン</div>
+    <div class="navItem active" onclick="showPage('dashboard')"><span class="icon">🏠</span><span>ダッシュボード</span></div>
+    <div class="navItem" onclick="showPage('events')"><span class="icon">📅</span><span>イベント管理</span></div>
+    <div class="navItem" onclick="showPage('shift')"><span class="icon">👥</span><span>シフト</span></div>
+    <div class="navItem" onclick="showPage('expense')"><span class="icon">💴</span><span>経費申請</span></div>
+    <div class="navSection">情報</div>
+    <div class="navItem" onclick="showPage('notice')"><span class="icon">📢</span><span>お知らせ</span></div>
+    <div id="adminNav" style="display:none">
+      <div class="navSection">管理者</div>
+      <div class="navItem" onclick="showPage('admin')"><span class="icon">⚙️</span><span>管理パネル</span></div>
+    </div>
+    <div class="sidebarFooter">
+      <div class="userBadge">
+        <div class="avatar" id="sideAvatar">A</div>
+        <div>
+          <div class="userName" id="sideName">管理者</div>
+          <div class="userRole" id="sideRole">Administrator</div>
+        </div>
+      </div>
+      <button class="logoutBtn" onclick="doLogout()">ログアウト</button>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <div class="main">
+    <div class="topbar">
+      <div class="pageTitle" id="pageTitle">ダッシュボード</div>
+      <div class="topbarRight">
+        <div class="dateBadge" id="dateLabel" style="font-size:11px"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- Dashboard -->
+      <div class="page active" id="page-dashboard">
+        <div class="grid3" style="margin-bottom:20px">
+          <div class="statCard">
+            <div class="statLabel">今月のイベント</div>
+            <div class="statValue" id="stat-events">—</div>
+            <div class="statNote">登録済みイベント数</div>
+          </div>
+          <div class="statCard">
+            <div class="statLabel">経費申請（今月）</div>
+            <div class="statValue" id="stat-expense">—</div>
+            <div class="statNote">承認待ち含む</div>
+          </div>
+          <div class="statCard">
+            <div class="statLabel">スタッフ数</div>
+            <div class="statValue">30</div>
+            <div class="statNote">登録済みメンバー</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="cardHeader">
+              <div><div class="cardTitle">📅 直近のイベント</div></div>
+            </div>
+            <div id="dash-events"></div>
+          </div>
+          <div class="card">
+            <div class="cardHeader">
+              <div><div class="cardTitle">💴 経費申請（自分）</div></div>
+            </div>
+            <div id="dash-myexpense"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cardHeader"><div class="cardTitle">📢 最新のお知らせ</div></div>
+          <div id="dash-notices"></div>
+        </div>
+      </div>
+
+      <!-- Events -->
+      <div class="page" id="page-events">
+        <div class="card">
+          <div class="cardHeader">
+            <div class="cardTitle">📅 イベント一覧</div>
+            <button class="btn btn-primary" id="addEventBtn" onclick="openEventModal()">＋ イベント追加</button>
+          </div>
+          <div id="calendarArea"></div>
+        </div>
+        <div class="card">
+          <div class="cardHeader"><div class="cardTitle">登録済みイベント</div></div>
+          <table>
+            <thead><tr>
+              <th>日付</th><th>タイトル</th><th>場所</th><th>種別</th><th>共有事項</th><th>操作</th>
+            </tr></thead>
+            <tbody id="eventTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Shift -->
+      <div class="page" id="page-shift">
+        <div style="background:linear-gradient(90deg,#e8f0fe,#f0ebff);border:1px solid #c5d5fc;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px">📊</span>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:#1a1d2e">シフト管理スプレッドシート</div>
+              <div style="font-size:12px;color:#5a6177">Googleスプレッドシートでシフトを編集・共有できます</div>
+            </div>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1LlGHLlFmDncsC8c0hhYRlLJ4HCxTrrJJQUltkTL_q6I/edit?usp=drivesdk" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:#2f6ff0;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap">
+            📊 スプレッドシートを開く →
+          </a>
+        </div>
+        <div class="card">
+          <div class="cardHeader">
+            <div>
+              <div class="cardTitle">👥 シフト管理</div>
+              <div class="cardSubtitle" id="shiftMonthLabel"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="calNavBtn" onclick="changeShiftMonth(-1)">‹</button>
+              <button class="calNavBtn" onclick="changeShiftMonth(1)">›</button>
+              <button class="btn btn-primary btn-sm" id="saveShiftBtn" onclick="saveShift()">保存</button>
+            </div>
+          </div>
+          <div class="shiftTable"><table class="shiftGrid" id="shiftTable"></table></div>
+        </div>
+        <div class="card" id="adminShiftCard" style="display:none">
+          <div class="cardHeader"><div class="cardTitle">シフト集計（管理者）</div></div>
+          <table><thead><tr><th>スタッフ</th><th>出勤日数</th><th>休日</th><th>進捗</th></tr></thead>
+          <tbody id="shiftSummary"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Expense -->
+      <div class="page" id="page-expense">
+
+        <!-- GAS URL設定バナー（管理者のみ表示） -->
+        <div id="gasSetupBanner" style="background:#fffbe6;border:1px solid #f7d44f;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:none;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-size:18px">⚙️</span>
+          <div style="flex:1;min-width:200px">
+            <div style="font-size:13px;font-weight:700;color:#1a1d2e">Google Apps Script URLを設定</div>
+            <div style="font-size:11px;color:#5a6177">設定するとスプレッドシートへ自動保存されます</div>
+          </div>
+          <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..." style="flex:2;min-width:260px;background:#fff;border:1px solid #e0e3ec;border-radius:8px;color:#1a1d2e;padding:8px 12px;font-size:13px;font-family:inherit">
+          <button class="btn btn-primary btn-sm" onclick="saveGasUrl()">保存</button>
+        </div>
+
+        <!-- 申請タブ -->
+        <div class="tabs" style="margin-bottom:20px">
+          <button class="tab active" onclick="switchFormTab('transport',this)">🚃 交通費申請</button>
+          <button class="tab" onclick="switchFormTab('hotel',this)">🏨 宿泊費申請</button>
+          <button class="tab" onclick="switchFormTab('expense',this)">💴 経費申請</button>
+          <button class="tab" onclick="switchFormTab('history',this)">📋 申請履歴</button>
+        </div>
+
+        <!-- 交通費フォーム -->
+        <div id="form-transport" class="expForm card">
+          <div class="cardTitle" style="margin-bottom:20px">🚃 交通費申請</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="field"><label>申請者名</label><input type="text" id="tr-name" placeholder="山田 太郎"></div>
+            <div class="field"><label>部署</label><input type="text" id="tr-dept" placeholder="営業部"></div>
+            <div class="field"><label>利用日</label><input type="date" id="tr-date"></div>
+            <div class="field"><label>金額（円）</label><input type="number" id="tr-amount" placeholder="例: 1200"></div>
+            <div class="field"><label>出発地</label><input type="text" id="tr-from" placeholder="例: 岡山駅"></div>
+            <div class="field"><label>目的地</label><input type="text" id="tr-to" placeholder="例: 大阪駅"></div>
+            <div class="field"><label>交通手段</label>
+              <select id="tr-method">
+                <option>電車</option><option>バス</option><option>車</option><option>徒歩</option><option>その他</option>
+              </select>
+            </div>
+            <div class="field"><label>目的・備考</label><input type="text" id="tr-note" placeholder="例: 取引先訪問"></div>
+          </div>
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn btn-primary" onclick="submitForm('transport')">申請する →</button>
+          </div>
+        </div>
+
+        <!-- 宿泊費フォーム -->
+        <div id="form-hotel" class="expForm card" style="display:none">
+          <div class="cardTitle" style="margin-bottom:20px">🏨 宿泊費申請</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="field"><label>申請者名</label><input type="text" id="ht-name" placeholder="山田 太郎"></div>
+            <div class="field"><label>部署</label><input type="text" id="ht-dept" placeholder="営業部"></div>
+            <div class="field"><label>チェックイン日</label><input type="date" id="ht-checkin"></div>
+            <div class="field"><label>チェックアウト日</label><input type="date" id="ht-checkout"></div>
+            <div class="field" style="grid-column:1/-1"><label>宿泊先</label><input type="text" id="ht-hotel" placeholder="例: ○○ホテル 大阪梅田"></div>
+            <div class="field"><label>金額（円）</label><input type="number" id="ht-amount" placeholder="例: 9800"></div>
+            <div class="field"><label>目的・備考</label><input type="text" id="ht-note" placeholder="例: 大阪出張"></div>
+          </div>
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn btn-primary" onclick="submitForm('hotel')">申請する →</button>
+          </div>
+        </div>
+
+        <!-- 経費フォーム -->
+        <div id="form-expense" class="expForm card" style="display:none">
+          <div class="cardTitle" style="margin-bottom:20px">💴 経費申請</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="field"><label>申請者名</label><input type="text" id="ex-name" placeholder="山田 太郎"></div>
+            <div class="field"><label>部署</label><input type="text" id="ex-dept" placeholder="営業部"></div>
+            <div class="field"><label>利用日</label><input type="date" id="ex-date"></div>
+            <div class="field"><label>種別</label>
+              <select id="ex-cat">
+                <option>会議費</option><option>接待費</option><option>備品・消耗品</option><option>書籍・資料</option><option>その他</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1/-1"><label>内容</label><input type="text" id="ex-desc" placeholder="例: クライアント接待 ○○レストラン"></div>
+            <div class="field"><label>金額（円）</label><input type="number" id="ex-amount" placeholder="例: 15000"></div>
+            <div class="field"><label>備考</label><input type="text" id="ex-note" placeholder="領収書番号など"></div>
+          </div>
+          <div style="text-align:right;margin-top:8px">
+            <button class="btn btn-primary" onclick="submitForm('expense')">申請する →</button>
+          </div>
+        </div>
+
+        <!-- 申請履歴 -->
+        <div id="form-history" class="expForm" style="display:none">
+          <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;justify-content:space-between">
+            <div class="tabs" style="margin-bottom:0;background:none;padding:0">
+              <button class="tab active" onclick="switchExpTab('my',this)">自分の申請</button>
+              <button class="tab" id="allExpTab" onclick="switchExpTab('all',this)">全件（管理者）</button>
+            </div>
+          </div>
+          <div class="card">
+            <table>
+              <thead><tr>
+                <th>申請日</th><th>種別</th><th>内容</th><th>金額</th><th>申請者</th><th>ステータス</th><th>操作</th>
+              </tr></thead>
+              <tbody id="expenseTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Notice -->
+      <div class="page" id="page-notice">
+        <div class="card">
+          <div class="cardHeader">
+            <div class="cardTitle">📢 お知らせ一覧</div>
+            <button class="btn btn-primary" id="addNoticeBtn" onclick="openNoticeModal()" style="display:none">＋ 投稿</button>
+          </div>
+          <div id="noticeList"></div>
+        </div>
+      </div>
+
+      <!-- Admin -->
+      <div class="page" id="page-admin">
+        <div class="grid2">
+          <div class="card">
+            <div class="cardHeader"><div class="cardTitle">⚙️ ユーザー管理</div></div>
+            <table>
+              <thead><tr><th>名前</th><th>ID</th><th>権限</th><th>ステータス</th></tr></thead>
+              <tbody id="userTable"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="cardHeader"><div class="cardTitle">📊 経費集計</div></div>
+            <div id="expSummary"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cardHeader"><div class="cardTitle">📋 承認待ち経費</div></div>
+          <table>
+            <thead><tr><th>申請者</th><th>日付</th><th>種別</th><th>内容</th><th>金額</th><th>操作</th></tr></thead>
+            <tbody id="pendingTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Event Modal -->
+<div class="overlay" id="eventModal">
+  <div class="modal">
+    <div class="modalTitle">📅 イベント登録</div>
+    <div class="field"><label>タイトル</label><input type="text" id="ev-title" placeholder="例：全体ミーティング"></div>
+    <div class="field"><label>日付</label><input type="date" id="ev-date"></div>
+    <div class="field"><label>終了日（任意）</label><input type="date" id="ev-enddate"></div>
+    <div class="field"><label>場所</label><input type="text" id="ev-place" placeholder="例：本社3階会議室"></div>
+    <div class="field"><label>種別</label>
+      <select id="ev-type">
+        <option value="meeting">会議・ミーティング</option>
+        <option value="event">社外イベント</option>
+        <option value="training">研修・セミナー</option>
+        <option value="holiday">休日・特別休暇</option>
+        <option value="other">その他</option>
+      </select>
+    </div>
+    <div class="field"><label>共有事項・備考</label><textarea id="ev-note" placeholder="参加者への連絡事項など"></textarea></div>
+    <div class="modalActions">
+      <button class="btn btn-outline" onclick="closeModal('eventModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveEvent()">登録</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="overlay" id="expModal">
+  <div class="modal">
+    <div class="modalTitle">💴 経費申請</div>
+    <div class="field"><label>種別</label>
+      <select id="exp-type">
+        <option value="transport">交通費</option>
+        <option value="hotel">宿泊費</option>
+        <option value="meal">飲食費</option>
+        <option value="supply">備品・消耗品</option>
+        <option value="other">その他</option>
+      </select>
+    </div>
+    <div class="field"><label>内容</label><input type="text" id="exp-desc" placeholder="例：東京出張 往復新幹線代"></div>
+    <div class="field"><label>金額（円）</label><input type="number" id="exp-amount" placeholder="例：24000"></div>
+    <div class="field"><label>利用日</label><input type="date" id="exp-date"></div>
+    <div class="field"><label>備考</label><textarea id="exp-note" placeholder="領収書番号など"></textarea></div>
+    <div class="modalActions">
+      <button class="btn btn-outline" onclick="closeModal('expModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveExpense()">申請する</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notice Modal -->
+<div class="overlay" id="noticeModal">
+  <div class="modal">
+    <div class="modalTitle">📢 お知らせ投稿</div>
+    <div class="field"><label>タイトル</label><input type="text" id="ntc-title" placeholder="お知らせのタイトル"></div>
+    <div class="field"><label>カテゴリ</label>
+      <select id="ntc-cat">
+        <option value="info">一般情報</option>
+        <option value="important">重要</option>
+        <option value="event">イベント</option>
+        <option value="hr">人事・総務</option>
+      </select>
+    </div>
+    <div class="field"><label>内容</label><textarea id="ntc-body" placeholder="お知らせの内容を入力"></textarea></div>
+    <div class="modalActions">
+      <button class="btn btn-outline" onclick="closeModal('noticeModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveNotice()">投稿</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== DATA =====
+const users = [
+  {id:'admin',  pw:'1234', name:'山田 太郎', role:'admin',  dept:'管理部'},
+  {id:'staff01',pw:'1234', name:'佐藤 花子', role:'staff',  dept:'営業部'},
+  {id:'staff02',pw:'1234', name:'鈴木 一郎', role:'staff',  dept:'営業部'},
+  {id:'staff03',pw:'1234', name:'田中 美咲', role:'staff',  dept:'制作部'},
+  {id:'staff04',pw:'1234', name:'伊藤 健二', role:'staff',  dept:'制作部'},
+  {id:'staff05',pw:'1234', name:'渡辺 さくら', role:'staff', dept:'総務部'},
+];
+
+let events = [
+  {id:1, title:'全体ミーティング', date:'2026-04-07', enddate:'', place:'本社3F会議室', type:'meeting', note:'4月の目標共有。全員参加必須。'},
+  {id:2, title:'春季展示会', date:'2026-04-15', enddate:'2026-04-17', place:'幕張メッセ', type:'event', note:'ブース番号：C-24。名刺必須。'},
+  {id:3, title:'新人研修', date:'2026-04-22', enddate:'2026-04-23', place:'会議室B', type:'training', note:'資料はドライブに保存済み。'},
+];
+let expenses = [
+  {id:1, userId:'staff01', type:'transport', desc:'東京出張 往復新幹線', amount:24000, date:'2026-04-02', note:'', status:'pending'},
+  {id:2, userId:'staff02', type:'hotel', desc:'大阪出張 ビジネスホテル', amount:9800, date:'2026-04-03', note:'', status:'approved'},
+  {id:3, userId:'admin',   type:'meal', desc:'クライアント接待', amount:15000, date:'2026-04-04', note:'', status:'approved'},
+  {id:4, userId:'staff03', type:'supply', desc:'ファイル・ボールペン等', amount:3200, date:'2026-04-01', note:'', status:'rejected'},
+];
+let notices = [
+  {id:1, title:'ゴールデンウィーク休業のお知らせ', cat:'important', body:'4/29(火)〜5/5(月)は休業となります。期間中のお問い合わせは5/6以降にご対応いたします。', author:'山田 太郎', date:'2026-04-01'},
+  {id:2, title:'4月の全体ミーティング日程確定', cat:'event', body:'4月7日（月）10:00〜 本社3F会議室にて開催します。全員参加でお願いします。', author:'山田 太郎', date:'2026-03-28'},
+  {id:3, title:'健康診断のご案内', cat:'hr', body:'5月中旬に社内健康診断を実施予定です。詳細は後日連絡します。', author:'山田 太郎', date:'2026-03-25'},
+];
+
+let shiftData = {}; // userId -> {YYYY-MM-DD: 'on'|'off'|'holiday'}
+let currentUser = null;
+let currentPage = 'dashboard';
+let calYear = 2026, calMonth = 3; // 0-based
+let shiftYear = 2026, shiftMonth = 3;
+let expTab = 'my';
+
+const today = new Date();
+
+// ===== AUTH =====
+function doLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const u = users.find(u => u.id === id && u.pw === pw);
+  if (!u) { alert('IDまたはパスワードが違います'); return; }
+  currentUser = u;
+  document.getElementById('loginScreen').style.display = 'none';
+  const appEl = document.getElementById('app');
+  appEl.style.display = 'flex';
+  document.getElementById('sideName').textContent = u.name;
+  document.getElementById('sideRole').textContent = u.role === 'admin' ? '管理者' : 'スタッフ';
+  document.getElementById('sideAvatar').textContent = u.name[0];
+  document.getElementById('sideRoleLabel').textContent = u.role === 'admin' ? '管理者モード' : 'スタッフモード';
+  document.getElementById('dateLabel').textContent = today.toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  if (u.role === 'admin') {
+    document.getElementById('adminNav').style.display = 'block';
+    document.getElementById('addEventBtn').style.display = 'inline-flex';
+    document.getElementById('addNoticeBtn').style.display = 'inline-flex';
+    document.getElementById('allExpTab').style.display = 'inline-block';
+    document.getElementById('adminShiftCard').style.display = 'block';
+  } else {
+    document.getElementById('addEventBtn').style.display = 'none';
+    document.getElementById('addNoticeBtn').style.display = 'none';
+    document.getElementById('allExpTab').style.display = 'none';
+    document.getElementById('adminShiftCard').style.display = 'none';
+  }
+  renderAll();
+  showPage('dashboard');
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// ===== NAVIGATION =====
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.navItem').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const pageTitles = {dashboard:'ダッシュボード', events:'イベント管理', shift:'シフト管理', expense:'経費申請', notice:'お知らせ', admin:'管理パネル'};
+  document.getElementById('pageTitle').textContent = pageTitles[page] || '';
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  // Re-highlight nav
+  document.querySelectorAll('.navItem').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${page}'`)) n.classList.add('active');
+  });
+  renderPage(page);
+}
+
+function renderAll() { renderPage('dashboard'); }
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'events') { renderCalendar(); renderEventTable(); }
+  if (page === 'shift') renderShift();
+  if (page === 'expense') { renderExpense(); initExpensePage(); }
+  if (page === 'notice') renderNotice();
+  if (page === 'admin') renderAdmin();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const nowM = today.getMonth(), nowY = today.getFullYear();
+  const myEvents = events.filter(e => {
+    const d = new Date(e.date); return d.getFullYear() === nowY && d.getMonth() === nowM;
+  });
+  document.getElementById('stat-events').textContent = myEvents.length;
+  const myExp = expenses.filter(e => e.userId === currentUser.id);
+  document.getElementById('stat-expense').textContent = '¥' + myExp.reduce((s,e)=>s+e.amount,0).toLocaleString();
+
+  // events
+  const evHtml = events.slice(0,4).map(e => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,49,71,0.4)">
+      <div style="min-width:60px;font-size:12px;color:var(--text2)">${fmtDate(e.date)}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500">${e.title}</div>
+        <div style="font-size:12px;color:var(--text3)">${e.place}</div>
+      </div>
+      <span class="badge ${typeColor(e.type)}">${typeName(e.type)}</span>
+    </div>
+  `).join('');
+  document.getElementById('dash-events').innerHTML = evHtml || '<div class="emptyState"><p>イベントなし</p></div>';
+
+  // my expense
+  const myExpRecent = expenses.filter(e => e.userId === currentUser.id).slice(0,4);
+  const expHtml = myExpRecent.map(e => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,49,71,0.4)">
+      <span class="badge ${expTypeColor(e.type)}">${expTypeName(e.type)}</span>
+      <div style="flex:1;font-size:13px">${e.desc}</div>
+      <div style="font-size:14px;font-weight:600">¥${e.amount.toLocaleString()}</div>
+      <span class="badge ${statusColor(e.status)}">${statusName(e.status)}</span>
+    </div>
+  `).join('');
+  document.getElementById('dash-myexpense').innerHTML = expHtml || '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">申請なし</div>';
+
+  // notices
+  const ntcHtml = notices.slice(0,3).map(n => `
+    <div class="noticeItem">
+      <div class="noticeIcon" style="background:${noticeBg(n.cat)}">${noticeIcon(n.cat)}</div>
+      <div class="noticeContent">
+        <div class="title">${n.title}</div>
+        <div class="meta">${n.date} ・ ${n.author}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('dash-notices').innerHTML = ntcHtml;
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const daysOfWeek = ['日','月','火','水','木','金','土'];
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayStr = today.toISOString().split('T')[0];
+  
+  const eventDates = {};
+  events.forEach(e => { eventDates[e.date] = (eventDates[e.date] || []).concat(e); });
+
+  let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <button class="calNavBtn" onclick="changeCalMonth(-1)">‹</button>
+    <span style="font-size:15px;font-weight:600">${calYear}年${calMonth+1}月</span>
+    <button class="calNavBtn" onclick="changeCalMonth(1)">›</button>
+  </div>
+  <div class="calGrid">`;
+  daysOfWeek.forEach((d,i) => html += `<div class="calHeader" style="color:${i===0?'var(--red)':i===6?'var(--accent)':'var(--text3)'}">${d}</div>`);
+  for (let i=0;i<firstDay;i++) html += `<div class="calDay empty"></div>`;
+  for (let d=1;d<=daysInMonth;d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const hasEv = eventDates[dateStr];
+    const dow = (firstDay + d - 1) % 7;
+    html += `<div class="calDay ${isToday?'today':''}" style="color:${dow===0?'var(--red)':dow===6?'var(--accent)':''}">
+      <span>${d}</span>
+      ${hasEv ? hasEv.map(e=>`<div class="calDot" style="background:${typeColorDot(e.type)}"></div>`).join('') : ''}
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('calendarArea').innerHTML = html;
+}
+function changeCalMonth(d) { calMonth += d; if(calMonth<0){calMonth=11;calYear--;} if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+function changeShiftMonth(d) { shiftMonth += d; if(shiftMonth<0){shiftMonth=11;shiftYear--;} if(shiftMonth>11){shiftMonth=0;shiftYear++;} renderShift(); }
+
+function renderEventTable() {
+  const rows = events.map(e => `<tr>
+    <td>${fmtDate(e.date)}${e.enddate?' 〜 '+fmtDate(e.enddate):''}</td>
+    <td><b>${e.title}</b></td>
+    <td>${e.place}</td>
+    <td><span class="badge ${typeColor(e.type)}">${typeName(e.type)}</span></td>
+    <td style="max-width:200px;font-size:12px;color:var(--text2)">${e.note}</td>
+    <td>${currentUser.role==='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteEvent(${e.id})">削除</button>`:''}
+    </td>
+  </tr>`).join('');
+  document.getElementById('eventTable').innerHTML = rows || `<tr><td colspan="6"><div class="emptyState"><div class="icon">📭</div><p>イベントが登録されていません</p></div></td></tr>`;
+}
+
+function openEventModal() {
+  if (currentUser.role !== 'admin') { showToast('⚠️ 管理者のみ操作できます'); return; }
+  const today2 = today.toISOString().split('T')[0];
+  document.getElementById('ev-date').value = today2;
+  document.getElementById('ev-title').value = '';
+  document.getElementById('ev-place').value = '';
+  document.getElementById('ev-note').value = '';
+  document.getElementById('eventModal').classList.add('open');
+}
+function saveEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  if (!title || !date) { showToast('⚠️ タイトルと日付は必須です'); return; }
+  events.push({
+    id: Date.now(), title, date,
+    enddate: document.getElementById('ev-enddate').value,
+    place: document.getElementById('ev-place').value,
+    type: document.getElementById('ev-type').value,
+    note: document.getElementById('ev-note').value,
+  });
+  closeModal('eventModal');
+  renderCalendar(); renderEventTable(); renderDashboard();
+  showToast('✅ イベントを登録しました');
+}
+function deleteEvent(id) {
+  if (!confirm('このイベントを削除しますか？')) return;
+  events = events.filter(e => e.id !== id);
+  renderCalendar(); renderEventTable(); renderDashboard();
+  showToast('🗑️ 削除しました');
+}
+
+// ===== SHIFT =====
+function renderShift() {
+  document.getElementById('shiftMonthLabel').textContent = `${shiftYear}年${shiftMonth+1}月のシフト`;
+  const daysInMonth = new Date(shiftYear, shiftMonth+1, 0).getDate();
+  const members = currentUser.role === 'admin' ? users : [currentUser];
+  const days = Array.from({length: daysInMonth}, (_,i) => i+1);
+
+  const daysOfWeek = ['日','月','火','水','木','金','土'];
+  let html = `<thead><tr><th style="text-align:left;min-width:80px">名前</th>`;
+  days.forEach(d => {
+    const dow = new Date(shiftYear, shiftMonth, d).getDay();
+    const color = dow===0?'color:var(--red)':dow===6?'color:var(--accent)':'';
+    html += `<th style="${color}">${d}<br><span style="font-size:10px;color:var(--text3)">${daysOfWeek[dow]}</span></th>`;
+  });
+  html += '</tr></thead><tbody>';
+  
+  members.forEach(u => {
+    if (!shiftData[u.id]) shiftData[u.id] = {};
+    html += `<tr><td style="font-size:13px;white-space:nowrap">${u.name}</td>`;
+    days.forEach(d => {
+      const dateStr = `${shiftYear}-${String(shiftMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const val = shiftData[u.id][dateStr] || 'off';
+      const dow = new Date(shiftYear, shiftMonth, d).getDay();
+      const isHoliday = dow === 0 || dow === 6;
+      const defaultVal = isHoliday ? 'holiday' : val;
+      if (!shiftData[u.id][dateStr] && isHoliday) shiftData[u.id][dateStr] = 'holiday';
+      const canEdit = currentUser.role === 'admin' || u.id === currentUser.id;
+      const v = shiftData[u.id][dateStr] || (isHoliday ? 'holiday' : 'off');
+      const label = v === 'on' ? '出' : v === 'holiday' ? '休' : '休';
+      html += `<td><button class="shiftCell ${v}" onclick="toggleShift('${u.id}','${dateStr}')" ${canEdit?'':'disabled'}>${label}</button></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('shiftTable').innerHTML = html;
+
+  if (currentUser.role === 'admin') renderShiftSummary(days);
+}
+
+function toggleShift(uid, dateStr) {
+  if (!shiftData[uid]) shiftData[uid] = {};
+  const current = shiftData[uid][dateStr] || 'off';
+  const cycle = {off:'on', on:'holiday', holiday:'off'};
+  shiftData[uid][dateStr] = cycle[current];
+  renderShift();
+}
+
+function renderShiftSummary(days) {
+  const rows = users.filter(u=>u.role==='staff').map(u => {
+    const d = shiftData[u.id] || {};
+    const onDays = Object.values(d).filter(v=>v==='on').length;
+    const holDays = Object.values(d).filter(v=>v==='holiday').length;
+    const total = days.length;
+    const pct = Math.round(onDays/total*100);
+    return `<tr>
+      <td>${u.name}</td>
+      <td><b>${onDays}</b>日</td>
+      <td>${holDays}日</td>
+      <td style="min-width:120px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:3px">${pct}%</div>
+        <div class="progress"><div class="progressBar" style="width:${pct}%"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('shiftSummary').innerHTML = rows;
+}
+
+function saveShift() {
+  showToast('✅ シフトを保存しました');
+}
+
+// ===== EXPENSE =====
+function renderExpense() {
+  const list = expTab === 'my' ? expenses.filter(e=>e.userId===currentUser.id) : expenses;
+  const rows = list.map(e => {
+    const u = users.find(u=>u.id===e.userId);
+    const canApprove = currentUser.role === 'admin' && e.status === 'pending';
+    const canDelete = currentUser.role === 'admin' || (e.userId === currentUser.id && e.status === 'pending');
+    return `<tr>
+      <td style="font-size:12px;color:var(--text2)">${e.date}</td>
+      <td><span class="badge ${expTypeColor(e.type)}">${expTypeName(e.type)}</span></td>
+      <td style="font-size:13px">${e.desc}</td>
+      <td style="font-weight:600">¥${e.amount.toLocaleString()}</td>
+      <td style="font-size:13px">${u?u.name:e.userId}</td>
+      <td><span class="badge ${statusColor(e.status)}">${statusName(e.status)}</span></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        ${canApprove?`<button class="btn btn-success btn-sm" onclick="approveExp(${e.id})">承認</button><button class="btn btn-danger btn-sm" onclick="rejectExp(${e.id})">却下</button>`:''}
+        ${canDelete?`<button class="btn btn-outline btn-sm" onclick="deleteExp(${e.id})">削除</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('expenseTable').innerHTML = rows || `<tr><td colspan="7"><div class="emptyState"><div class="icon">💴</div><p>申請がありません</p></div></td></tr>`;
+}
+
+function switchExpTab(tab, el) {
+  if (tab === 'all' && currentUser.role !== 'admin') { showToast('⚠️ 管理者のみ閲覧できます'); return; }
+  expTab = tab;
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderExpense();
+}
+
+function openExpModal() {
+  document.getElementById('exp-desc').value = '';
+  document.getElementById('exp-amount').value = '';
+  document.getElementById('exp-note').value = '';
+  document.getElementById('exp-date').value = today.toISOString().split('T')[0];
+  document.getElementById('expModal').classList.add('open');
+}
+function saveExpense() {
+  const desc = document.getElementById('exp-desc').value.trim();
+  const amount = parseInt(document.getElementById('exp-amount').value);
+  const date = document.getElementById('exp-date').value;
+  if (!desc || !amount || !date) { showToast('⚠️ 必須項目を入力してください'); return; }
+  expenses.push({
+    id: Date.now(), userId: currentUser.id,
+    type: document.getElementById('exp-type').value,
+    desc, amount, date,
+    note: document.getElementById('exp-note').value,
+    status: 'pending'
+  });
+  closeModal('expModal');
+  renderExpense(); renderDashboard();
+  showToast('✅ 経費申請を提出しました');
+}
+function approveExp(id) {
+  expenses.find(e=>e.id===id).status = 'approved';
+  renderExpense(); renderAdmin(); renderDashboard();
+  showToast('✅ 承認しました');
+}
+function rejectExp(id) {
+  expenses.find(e=>e.id===id).status = 'rejected';
+  renderExpense(); renderAdmin(); renderDashboard();
+  showToast('❌ 却下しました');
+}
+function deleteExp(id) {
+  if (!confirm('この申請を削除しますか？')) return;
+  expenses = expenses.filter(e=>e.id!==id);
+  renderExpense(); renderAdmin(); renderDashboard();
+  showToast('🗑️ 削除しました');
+}
+
+// ===== NOTICE =====
+function renderNotice() {
+  const catMap = {info:'一般情報', important:'重要', event:'イベント', hr:'人事・総務'};
+  const html = notices.map(n => `
+    <div class="noticeItem">
+      <div class="noticeIcon" style="background:${noticeBg(n.cat)};color:#fff;font-size:20px">${noticeIcon(n.cat)}</div>
+      <div class="noticeContent" style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="title">${n.title}</div>
+          <span class="badge badge-blue" style="font-size:10px">${catMap[n.cat]||n.cat}</span>
+          ${currentUser.role==='admin'?`<button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="deleteNotice(${n.id})">削除</button>`:''}
+        </div>
+        <div style="font-size:13px;color:var(--text2);margin:6px 0">${n.body}</div>
+        <div class="meta">${n.date} ・ ${n.author}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('noticeList').innerHTML = html || '<div class="emptyState"><div class="icon">📭</div><p>お知らせなし</p></div>';
+}
+
+function openNoticeModal() {
+  document.getElementById('ntc-title').value = '';
+  document.getElementById('ntc-body').value = '';
+  document.getElementById('noticeModal').classList.add('open');
+}
+function saveNotice() {
+  const title = document.getElementById('ntc-title').value.trim();
+  const body = document.getElementById('ntc-body').value.trim();
+  if (!title || !body) { showToast('⚠️ タイトルと内容を入力してください'); return; }
+  notices.unshift({
+    id: Date.now(), title,
+    cat: document.getElementById('ntc-cat').value,
+    body, author: currentUser.name,
+    date: today.toISOString().split('T')[0]
+  });
+  closeModal('noticeModal');
+  renderNotice(); renderDashboard();
+  showToast('✅ 投稿しました');
+}
+function deleteNotice(id) {
+  if (!confirm('このお知らせを削除しますか？')) return;
+  notices = notices.filter(n=>n.id!==id);
+  renderNotice(); renderDashboard();
+  showToast('🗑️ 削除しました');
+}
+
+// ===== ADMIN =====
+function renderAdmin() {
+  // User table
+  const uRows = users.map(u => `<tr>
+    <td>${u.name}</td>
+    <td style="font-size:12px;color:var(--text2)">${u.id}</td>
+    <td><span class="roleTag ${u.role}">${u.role==='admin'?'管理者':'スタッフ'}</span></td>
+    <td><span class="badge badge-green">有効</span></td>
+  </tr>`).join('');
+  document.getElementById('userTable').innerHTML = uRows;
+
+  // Expense summary
+  const total = expenses.reduce((s,e)=>s+e.amount,0);
+  const approved = expenses.filter(e=>e.status==='approved').reduce((s,e)=>s+e.amount,0);
+  const pending = expenses.filter(e=>e.status==='pending').length;
+  document.getElementById('expSummary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div style="background:var(--bg3);border-radius:8px;padding:14px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">総申請額</div>
+        <div style="font-size:22px;font-weight:700;font-family:'DM Sans'">¥${total.toLocaleString()}</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:14px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">承認済み</div>
+        <div style="font-size:22px;font-weight:700;font-family:'DM Sans';color:var(--green)">¥${approved.toLocaleString()}</div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--text2)">⏳ 承認待ち: <b style="color:var(--yellow)">${pending}件</b></div>
+  `;
+
+  // Pending table
+  const pRows = expenses.filter(e=>e.status==='pending').map(e => {
+    const u = users.find(u=>u.id===e.userId);
+    return `<tr>
+      <td>${u?u.name:e.userId}</td>
+      <td style="font-size:12px;color:var(--text2)">${e.date}</td>
+      <td><span class="badge ${expTypeColor(e.type)}">${expTypeName(e.type)}</span></td>
+      <td style="font-size:13px">${e.desc}</td>
+      <td style="font-weight:600">¥${e.amount.toLocaleString()}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-success btn-sm" onclick="approveExp(${e.id})">承認</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectExp(${e.id})">却下</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pendingTable').innerHTML = pRows || `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">承認待ちの申請なし</td></tr>`;
+}
+
+// ===== HELPERS =====
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return `${dt.getMonth()+1}/${dt.getDate()}`;
+}
+function typeColor(t) { return {meeting:'badge-blue',event:'badge-purple',training:'badge-green',holiday:'badge-red',other:'badge-yellow'}[t]||'badge-blue'; }
+function typeColorDot(t) { return {meeting:'var(--accent)',event:'var(--accent2)',training:'var(--green)',holiday:'var(--red)',other:'var(--yellow)'}[t]||'var(--accent)'; }
+function typeName(t) { return {meeting:'会議',event:'イベント',training:'研修',holiday:'休日',other:'その他'}[t]||t; }
+function expTypeColor(t) { return {transport:'badge-blue',hotel:'badge-purple',meal:'badge-orange',supply:'badge-green',other:'badge-yellow'}[t]||'badge-blue'; }
+function expTypeName(t) { return {transport:'交通費',hotel:'宿泊費',meal:'飲食費',supply:'備品',other:'その他'}[t]||t; }
+function statusColor(s) { return {pending:'badge-yellow',approved:'badge-green',rejected:'badge-red'}[s]||'badge-blue'; }
+function statusName(s) { return {pending:'承認待ち',approved:'承認済み',rejected:'却下'}[s]||s; }
+function noticeBg(c) { return {info:'#dce8ff',important:'#fde8e8',event:'#d9f5e9',hr:'#ede8ff'}[c]||'#dce8ff'; }
+function noticeIcon(c) { return {info:'ℹ️',important:'🚨',event:'🎉',hr:'👤'}[c]||'📢'; }
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+
+// GASへのPOST送信（フォーム経由でCORSを回避）
+function sendToGAS(url, data) {
+  return new Promise((resolve, reject) => {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = url;
+    form.target = '_gasFrame';
+    form.style.display = 'none';
+
+    // dataをJSON文字列として1フィールドで送る
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(data);
+    form.appendChild(input);
+
+    // 受信用iframe
+    let iframe = document.getElementById('_gasFrame');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = '_gasFrame';
+      iframe.id = '_gasFrame';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    iframe.onload = () => resolve();
+    setTimeout(() => resolve(), 5000); // 5秒タイムアウト
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+  });
+}
+
+// ===== EXPENSE FORM (GAS連携) =====
+let gasUrl = localStorage.getItem('gasUrl') || '';
+
+function saveGasUrl() {
+  gasUrl = document.getElementById('gasUrlInput').value.trim();
+  localStorage.setItem('gasUrl', gasUrl);
+  showToast('✅ GAS URLを保存しました');
+}
+
+function switchFormTab(tab, el) {
+  document.querySelectorAll('.expForm').forEach(f => f.style.display = 'none');
+  document.getElementById('form-' + tab).style.display = 'block';
+  document.querySelectorAll('#page-expense .tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'history') renderExpense();
+}
+
+function initExpensePage() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  ['tr-date','ex-date','ht-checkin','ht-checkout'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = todayStr;
+  });
+  // 申請者名を自動入力
+  if (currentUser) {
+    ['tr-name','ht-name','ex-name'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = currentUser.name;
+    });
+    ['tr-dept','ht-dept','ex-dept'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = currentUser.dept || '';
+    });
+  }
+  // GASバナー（管理者のみ）
+  const banner = document.getElementById('gasSetupBanner');
+  if (banner) {
+    banner.style.display = currentUser && currentUser.role === 'admin' ? 'flex' : 'none';
+    const input = document.getElementById('gasUrlInput');
+    if (input) input.value = gasUrl;
+  }
+}
+
+async function submitForm(type) {
+  let data = { type };
+  let valid = true;
+
+  if (type === 'transport') {
+    data = {...data,
+      name:   document.getElementById('tr-name').value.trim(),
+      dept:   document.getElementById('tr-dept').value.trim(),
+      date:   document.getElementById('tr-date').value,
+      amount: document.getElementById('tr-amount').value,
+      from:   document.getElementById('tr-from').value.trim(),
+      to:     document.getElementById('tr-to').value.trim(),
+      method: document.getElementById('tr-method').value,
+      note:   document.getElementById('tr-note').value.trim(),
+    };
+    if (!data.name || !data.date || !data.amount || !data.from || !data.to) valid = false;
+  } else if (type === 'hotel') {
+    data = {...data,
+      name:     document.getElementById('ht-name').value.trim(),
+      dept:     document.getElementById('ht-dept').value.trim(),
+      checkin:  document.getElementById('ht-checkin').value,
+      checkout: document.getElementById('ht-checkout').value,
+      hotel:    document.getElementById('ht-hotel').value.trim(),
+      amount:   document.getElementById('ht-amount').value,
+      note:     document.getElementById('ht-note').value.trim(),
+    };
+    if (!data.name || !data.checkin || !data.hotel || !data.amount) valid = false;
+  } else {
+    data = {...data,
+      name:     document.getElementById('ex-name').value.trim(),
+      dept:     document.getElementById('ex-dept').value.trim(),
+      date:     document.getElementById('ex-date').value,
+      category: document.getElementById('ex-cat').value,
+      desc:     document.getElementById('ex-desc').value.trim(),
+      amount:   document.getElementById('ex-amount').value,
+      note:     document.getElementById('ex-note').value.trim(),
+    };
+    if (!data.name || !data.date || !data.desc || !data.amount) valid = false;
+  }
+
+  if (!valid) { showToast('⚠️ 必須項目を入力してください'); return; }
+
+  // ローカル履歴に保存（常に）
+  const typeNames = {transport:'交通費', hotel:'宿泊費', expense:'経費申請'};
+  expenses.push({
+    id: Date.now(),
+    userId: currentUser.id,
+    type: type === 'transport' ? 'transport' : type === 'hotel' ? 'hotel' : 'other',
+    desc: data.desc || data.from && (data.from + '→' + data.to) || data.hotel,
+    amount: parseInt(data.amount),
+    date: data.date || data.checkin,
+    note: data.note || '',
+    status: 'pending'
+  });
+
+  // GAS送信
+  if (gasUrl) {
+    try {
+      const btn = event.target;
+      btn.textContent = '送信中...'; btn.disabled = true;
+
+      // iframeを使ったno-corsを回避する送信方式
+      await sendToGAS(gasUrl, data);
+
+      btn.textContent = '申請する →'; btn.disabled = false;
+      showToast('✅ 申請をスプレッドシートに送信しました！');
+    } catch(err) {
+      event.target.textContent = '申請する →'; event.target.disabled = false;
+      showToast('⚠️ 送信エラー: ' + err.message);
+    }
+  } else {
+    showToast('✅ 申請を記録しました（GAS URLを設定するとスプレッドシートにも保存されます）');
+  }
+
+  renderDashboard();
+}
+
+</script>
+</body>
+</html>
